@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>FMI Medical Management System Demo</title>
+<style>
+:root{
+  --navy:#0b2f52; --navy2:#0e3a66; --navy-deep:#071f38;
+  --gold:#c2a15c; --gold-soft:#e8dcc0;
+  --bg:#f4f6f9; --surface:#ffffff; --surface2:#eef2f7;
+  --ink:#16283c; --muted:#5d7186; --line:#d8e0ea;
+  --ok:#1c7a4d; --warn:#b07d10; --danger:#b42318; --info:#175cd3;
+  --chip:#e9eef5;
+  --shadow:0 6px 24px rgba(11,47,82,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0a1522; --surface:#101f33; --surface2:#16293f; --ink:#e8eef5; --muted:#9db0c3; --line:#26394f; --chip:#1a2f47; --shadow:0 6px 24px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,[role="button"],select,input,summary{min-height:36px}
+button{font:inherit;cursor:pointer}
+a{color:var(--info)}
+.demo-bar{position:sticky;top:0;z-index:60;background:var(--navy-deep);color:#fff;border-bottom:2px solid var(--gold)}
+.demo-bar-inner{max-width:1440px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px}
+.demo-bar b{color:var(--gold-soft);letter-spacing:.02em}
+.demo-bar .pill{background:var(--gold);color:#1a1405;font-weight:700;border-radius:999px;padding:2px 10px;font-size:12px}
+header.brand{background:linear-gradient(120deg,var(--navy-deep),var(--navy) 55%,var(--navy2));color:#fff}
+.brand-inner{max-width:1440px;margin:0 auto;padding:22px 16px 18px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.brand h1{margin:0;font-size:clamp(22px,3.4vw,34px);font-weight:800;letter-spacing:.01em}
+.brand .en{color:var(--gold-soft);font-size:clamp(13px,1.8vw,16px);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.brand p{margin:8px 0 0;max-width:640px;color:#c9d6e4;font-size:14px}
+.brand-meta{display:flex;flex-wrap:wrap;gap:8px}
+.brand-meta span{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font-size:12.5px;color:#eaf0f7}
+.layout{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:232px 1fr;gap:0;align-items:start}
+nav.side{position:sticky;top:52px;background:var(--surface);border-right:1px solid var(--line);padding:16px 12px;min-height:60vh}
+nav.side h2{font-size:12px;color:var(--muted);margin:4px 8px 8px;font-weight:700}
+nav.side a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;margin-bottom:2px}
+nav.side a:hover,nav.side a.active{background:var(--surface2)}
+nav.side a .n{font-size:11.5px;color:var(--muted);background:var(--chip);border-radius:999px;padding:1px 7px;white-space:nowrap}
+nav.side .note{margin:14px 8px 0;font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+main{padding:20px 16px 8px;min-width:0}
+section{margin-bottom:34px;scroll-margin-top:70px}
+.sec-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--navy);padding-bottom:8px;margin-bottom:14px}
+.sec-head h2{margin:0;font-size:20px;color:var(--navy)}
+@media (prefers-color-scheme: dark){.sec-head h2{color:#dbe7f3}.sec-head{border-color:var(--gold)}}
+.sec-head p{margin:0;color:var(--muted);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:10px;padding:14px;box-shadow:var(--shadow)}
+.kpi .lab{font-size:12.5px;color:var(--muted)}
+.kpi .val{font-size:26px;font-weight:800;margin:2px 0}
+.kpi .sub{font-size:12.5px;color:var(--muted)}
+.kpi .sub b{color:var(--ok)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 10px;font-size:15.5px}
+.card h3 .tag{font-size:11px;color:var(--muted);font-weight:400}
+.funnel-row{display:grid;grid-template-columns:118px 1fr 64px;gap:10px;align-items:center;margin-bottom:7px;font-size:13px}
+.funnel-bar{height:20px;border-radius:4px;background:linear-gradient(90deg,var(--navy),var(--navy2));position:relative}
+.funnel-bar::after{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(90deg,transparent,rgba(194,161,92,.35))}
+.funnel-row .amt{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:8px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bar{width:100%;max-width:44px;background:var(--navy);border-top:3px solid var(--gold);border-radius:4px 4px 0 0}
+.bar-col span{font-size:11.5px;color:var(--muted);text-align:center}
+.bar-col b{font-size:12px}
+.alert-list{list-style:none;margin:0;padding:0}
+.alert-list li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px;align-items:flex-start}
+.alert-list li:last-child{border-bottom:none}
+.dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;margin-top:7px}
+.dot.r{background:var(--danger)}.dot.y{background:var(--warn)}.dot.g{background:var(--ok)}
+.alert-list small{display:block;color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.toolbar input[type="search"],.toolbar select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+.toolbar input[type="search"]{flex:1 1 200px}
+.chip-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--ink)}
+.chip-btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.board{margin-bottom:16px}
+.board>h3{font-size:15px;margin:0 0 8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.board>h3 .cnt{color:var(--muted);font-weight:400;font-size:12.5px}
+.mod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.node{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:11px 12px;text-align:left;width:100%;color:var(--ink)}
+.node:hover{border-color:var(--gold)}
+.node b{display:block;font-size:14px;margin-bottom:2px}
+.node span{font-size:12px;color:var(--muted);display:block}
+.node .st{font-size:11px;margin-top:6px;display:inline-block;background:var(--chip);border-radius:999px;padding:1px 8px;color:var(--muted)}
+.flow-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.flow .steps{display:flex;flex-wrap:wrap;gap:0;align-items:center;margin:10px 0}
+.flow .step{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12.5px}
+.flow .step.done{background:#e3f2e9;border-color:#bfe0cd;color:#14532d}
+@media (prefers-color-scheme: dark){.flow .step.done{background:#14301f;color:#a7d8b8;border-color:#24543a}}
+.flow .arr{color:var(--muted);padding:0 5px;font-size:12px}
+.flow p{font-size:13px;color:var(--muted);margin:6px 0}
+.doc-link{border:none;background:none;color:var(--info);text-decoration:underline;padding:4px 2px;font-size:13.5px;text-align:left}
+.btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:8px;padding:7px 14px;font-size:13.5px}
+.btn.ghost{background:transparent;color:var(--navy);border-color:var(--line)}
+@media (prefers-color-scheme: dark){.btn.ghost{color:#dbe7f3}}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12.5px;background:var(--surface2)}
+.tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.tbl-wrap table th,.tbl-wrap table td{white-space:nowrap}
+.tbl-wrap table td:first-child,.tbl-wrap table th:first-child{white-space:normal;min-width:130px}
+.yes{color:var(--ok);font-weight:700}.no{color:var(--muted)}.part{color:var(--warn);font-weight:700}
+.role-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.role-view{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.role-view h3{margin:0 0 4px;font-size:16px}
+.role-view p{margin:2px 0;font-size:13.5px;color:var(--muted)}
+.org-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.org{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:12px}
+.org b{font-size:14.5px}
+.org p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+footer{max-width:1440px;margin:0 auto;padding:18px 16px 30px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:rgba(4,16,30,.55);display:none;align-items:flex-end;justify-content:center;z-index:80;padding:0}
+.modal.open{display:flex}
+.modal-card{background:var(--surface);color:var(--ink);width:100%;max-width:640px;max-height:86vh;overflow:auto;border-radius:14px 14px 0 0;padding:20px}
+@media(min-width:700px){.modal{align-items:center;padding:16px}.modal-card{border-radius:14px}}
+.modal-card h3{margin:0 40px 6px 0;font-size:18px}
+.modal-card .meta{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.modal-card dl{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;font-size:13.5px;margin:0}
+.modal-card dt{color:var(--muted)}
+.modal-card dd{margin:0}
+.modal-close{position:absolute}
+.modal-wrap{position:relative}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--navy-deep);color:#fff;border:1px solid var(--gold);border-radius:10px;padding:11px 16px;font-size:13.5px;z-index:90;display:none;max-width:min(92vw,560px);text-align:center;box-shadow:var(--shadow)}
+.toast.show{display:block}
+.entity-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.entity-bar .lab{font-size:13px;color:var(--muted);font-weight:700}
+.proc-cat{margin-bottom:18px}
+.proc-cat>h3{font-size:15px;margin:0 0 8px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.proc-cat>h3 .cnt{color:var(--muted);font-weight:400;font-size:12.5px}
+.proc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.proc-item{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;text-align:left;color:var(--ink);font-size:13.5px;width:100%}
+.proc-item:hover{border-color:var(--gold)}
+.proc-item .tags{display:block;margin-top:5px}
+.wave{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;background:var(--chip);color:var(--muted);margin-right:5px}
+.wave.w1{background:#e3f2e9;color:#14532d}.wave.w2{background:#fdf0d5;color:#7a5410}.wave.w3{background:#e9eef5;color:#3c5875}
+@media (prefers-color-scheme: dark){.wave.w1{background:#14301f;color:#a7d8b8}.wave.w2{background:#3a2d10;color:#e8c97a}.wave.w3{background:#1a2f47;color:#a9c2dc}}
+.sens{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;background:#fde8e5;color:#8f1d13}
+@media (prefers-color-scheme: dark){.sens{background:#3d1712;color:#f2a49b}}
+.entity-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.entity{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:10px;padding:14px}
+.entity.sub{border-top-color:var(--gold)}
+.entity b{font-size:15.5px}
+.entity p{margin:5px 0 0;font-size:12.5px;color:var(--muted)}
+@media(max-width:1020px){.proc-grid{grid-template-columns:1fr 1fr}.entity-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.proc-grid{grid-template-columns:1fr}}
+.empty{padding:22px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px}
+@media(max-width:1020px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:static;border-right:none;border-bottom:1px solid var(--line);min-height:0}
+  nav.side .links{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+  nav.side .note{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .mod-grid,.org-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  /* Wide tables become stacked cards on phones — no sideways scrolling, no hidden controls */
+  .tbl-wrap{overflow-x:visible}
+  .tbl-wrap table,.tbl-wrap thead,.tbl-wrap tbody,.tbl-wrap tr,.tbl-wrap th,.tbl-wrap td{display:block;width:100%}
+  .tbl-wrap thead{position:absolute;left:-9999px;top:-9999px}
+  .tbl-wrap tr{border-bottom:2px solid var(--line);padding:8px 4px}
+  .tbl-wrap tr:last-child{border-bottom:none}
+  .tbl-wrap td{border-bottom:none;padding:4px 8px;white-space:normal !important;min-width:0 !important}
+  .tbl-wrap td:first-child{font-weight:700}
+  .grid2,.flow-grid{grid-template-columns:1fr}
+  .mod-grid,.org-grid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .funnel-row{grid-template-columns:96px 1fr 52px}
+  main{padding:16px 12px 4px}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-bar" role="banner">
+  <div class="demo-bar-inner">
+    <span class="pill">演示版 · 示例数据 · 只读</span>
+    <span>本页为 <b>FMI Medical Management System Demo</b>，仅供内部评审演示。</span>
+    <span>演示版不能录入、审批或保存；正式版部署到公司服务器后，同事使用各自账号登录协作。</span>
+  </div>
+</div>
+
+<header class="brand">
+  <div class="brand-inner">
+    <div>
+      <h1>峰瑞医疗 · 管理系统</h1>
+      <div class="en">FMI Medical Management System</div>
+      <p>峰瑞医疗本部下辖子公司浙江明康、云南明峰。覆盖组织人事、行政、销售、采购、财务与系统集成，并纳入现有 OA 176 条生产流程。本演示版界面与流程与正式版一致，数据全部为标注“示例”的虚构内容。</p>
+    </div>
+    <div class="brand-meta" aria-label="系统概览">
+      <span>6 大板块</span><span>15 个模块</span><span>78 个功能节点</span><span>176 条生产流程</span><span>25 个角色</span><span>3 个法人</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" aria-label="主导航">
+    <h2>导航 · 6 大板块 / 15 模块</h2>
+    <div class="links">
+      <a href="#dashboard" class="active">经营驾驶舱 <span class="n">总览</span></a>
+      <a href="#panorama">功能全景 <span class="n">78 节点</span></a>
+      <a href="#process">流程中心 <span class="n">176 条</span></a>
+      <a href="#flows">核心流程演示 <span class="n">8 条</span></a>
+      <a href="#approvals">统一审批中心 <span class="n">示例 18 项</span></a>
+      <a href="#roles">角色与权限 <span class="n">25 角色</span></a>
+      <a href="#org">组织架构 <span class="n">3 法人 · 13 部门</span></a>
+      <a href="#integration">集成中心 <span class="n">待联调</span></a>
+    </div>
+    <p class="note">板块构成：组织人事 · 行政办公 · 销售管理 · 采购供应链 · 财务管理 · 系统集成。模块明细见「功能全景」中各板块标题。</p>
+  </nav>
+
+  <main>
+    <!-- ============ DASHBOARD ============ -->
+    <section id="dashboard">
+      <div class="sec-head"><h2>经营驾驶舱</h2><p>以下数字均为示例数据，三个法人相加等于集团汇总，仅用于演示界面与口径</p></div>
+      <div class="entity-bar" role="group" aria-label="法人切换">
+        <span class="lab">法人范围：</span>
+        <button class="chip-btn on" data-entity="group">集团汇总</button>
+        <button class="chip-btn" data-entity="hq">峰瑞医疗本部</button>
+        <button class="chip-btn" data-entity="mingkang">浙江明康</button>
+        <button class="chip-btn" data-entity="yunnan">云南明峰</button>
+        <span id="entityNote" style="font-size:12.5px;color:var(--muted)">当前为集团汇总（本部 + 浙江明康 + 云南明峰）；普通角色只看本法人，集团授权角色可看汇总。</span>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="lab">本月销售签约额（示例）</div><div class="val" id="kpiSales">¥1,286 万</div><div class="sub" id="kpiSalesSub">目标 ¥1,500 万 · 完成 <b>85.7%</b></div></div>
+        <div class="kpi"><div class="lab">在手销售订单（示例）</div><div class="val" id="kpiOrders">42 单</div><div class="sub" id="kpiOrdersSub">待发货 9 单 · 本月新增 13 单</div></div>
+        <div class="kpi"><div class="lab">销售应收余额（示例）</div><div class="val" id="kpiAr">¥864 万</div><div class="sub" id="kpiArSub">其中逾期 ¥96 万 · 占 <b>11.1%</b></div></div>
+        <div class="kpi"><div class="lab">待审批事项（示例）</div><div class="val" id="kpiAppr">18 项</div><div class="sub" id="kpiApprSub">超 48 小时未处理 3 项 · 见审批中心</div></div>
+      </div>
+
+      <div class="grid2" style="margin-top:12px">
+        <div class="card">
+          <h3>销售漏斗 S1–S7 <span class="tag">（集团汇总示例 · 商机金额合计 ¥3,940 万）</span></h3>
+          <div id="funnel"></div>
+          <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">阶段口径：S1 线索登记 → S2 需求确认 → S3 方案报价 → S4 商务谈判 → S5 招投标 → S6 合同评审 → S7 赢单签约。S7 的 8 个项目对应本月签约 ¥1,286 万。</p>
+        </div>
+        <div class="card">
+          <h3>近 6 个月订单签约额 <span class="tag">（集团汇总示例 · 单位：万元）</span></h3>
+          <div class="bars" id="orderBars" role="img" aria-label="示例订单图：7月820万，8月940万，9月1015万，10月1120万，11月1198万，12月1286万"></div>
+          <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">12 月 ¥1,286 万与上方 KPI「本月销售签约额」一致。</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>待办与预警 <span class="tag">（示例）</span></h3>
+        <ul class="alert-list">
+          <li><span class="dot r"></span><div><b>证照到期预警：</b>示例证照「医疗器械经营备案凭证（示例）」将于 30 天内到期。<small>处理入口：行政办公 → 证照管理 → 到期提醒</small></div></li>
+          <li><span class="dot r"></span><div><b>应收逾期预警：</b>示例客户 A 医院应收 ¥38 万已逾期 21 天。<small>处理入口：销售管理 → 销售应收 / 销售对账单</small></div></li>
+          <li><span class="dot y"></span><div><b>审批超时提醒：</b>3 项示例审批超过 48 小时未处理（采购付款、报销审批、用印申请各 1 项）。<small>处理入口：统一审批中心</small></div></li>
+          <li><span class="dot y"></span><div><b>库存衔接提醒：</b>示例采购订单 PO-示例-0117 已到货待对账，供应商对账单尚未确认。<small>处理入口：采购供应链 → 供应商对账</small></div></li>
+          <li><span class="dot g"></span><div><b>本月入职：</b>示例新员工 2 人已完成入职审批，待签人事合同。<small>处理入口：组织人事 → 人事合同</small></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ PANORAMA ============ -->
+    <section id="panorama">
+      <div class="sec-head"><h2>功能全景 · 78 个功能节点</h2><p>点击任意节点查看说明；可按板块筛选或搜索</p></div>
+      <div class="toolbar" role="group" aria-label="功能筛选">
+        <input type="search" id="nodeSearch" placeholder="搜索功能节点，如：报销、漏斗、证照…" aria-label="搜索功能节点">
+        <button class="chip-btn on" data-filter="all">全部 78</button>
+        <button class="chip-btn" data-filter="hr">组织人事 7</button>
+        <button class="chip-btn" data-filter="admin">行政办公 15</button>
+        <button class="chip-btn" data-filter="sales">销售管理 22</button>
+        <button class="chip-btn" data-filter="proc">采购供应链 16</button>
+        <button class="chip-btn" data-filter="fin">财务管理 14</button>
+        <button class="chip-btn" data-filter="int">系统集成 4</button>
+      </div>
+      <div id="boards"></div>
+      <div class="empty" id="noResult" style="display:none">没有匹配的功能节点，请换一个关键词试试。</div>
+    </section>
+
+
+    <!-- ============ PROCESS CENTER ============ -->
+    <section id="process">
+      <div class="sec-head"><h2>流程中心 · 176 条生产流程</h2><p>现有 OA 流程目录全量纳入：16 个生产类别 176 条，另测试类 7 条不进生产</p></div>
+      <div class="card" style="margin-bottom:12px">
+        <h3>迁移波次与范围说明</h3>
+        <p style="font-size:13.5px;margin:4px 0">生产流程分三波迁移：<b>第一波 91 条</b>（高频核心流程先上线）· <b>第二波 53 条</b> · <b>第三波 32 条</b>，合计 176 条。测试类 7 条不进生产、不在此展示。点击任意流程可查看所属类别、迁移波次与发起说明；演示版不能实际发起，正式版发起后进入统一审批中心。</p>
+        <p style="font-size:13.5px;margin:4px 0">法人范围：发起流程时选择所属法人（峰瑞医疗本部 / 浙江明康 / 云南明峰），数据按法人隔离；云南明峰采购申请固定归属云南明峰。标有「敏感」的流程属于敏感流程清单（共 23 项），默认不授权，须逐项单独授权后才能发起或查看。</p>
+      </div>
+      <div class="toolbar" role="group" aria-label="流程筛选">
+        <input type="search" id="procSearch" placeholder="搜索流程，如：请假、用印、采购、薪酬…" aria-label="搜索流程">
+        <button class="chip-btn on" data-wave="all">全部 176</button>
+        <button class="chip-btn" data-wave="1">第一波 91</button>
+        <button class="chip-btn" data-wave="2">第二波 53</button>
+        <button class="chip-btn" data-wave="3">第三波 32</button>
+        <select id="procCat" aria-label="按类别筛选"><option value="all">全部类别（16 类）</option></select>
+      </div>
+      <p id="procCount" style="font-size:13px;color:var(--muted);margin:0 0 12px"></p>
+      <div id="procList"></div>
+      <div class="empty" id="procEmpty" style="display:none">没有匹配的流程，请换一个关键词或清除筛选。</div>
+    </section>
+
+    <!-- ============ FLOWS ============ -->
+    <section id="flows">
+      <div class="sec-head"><h2>核心流程演示</h2><p>点击示例单据可查看状态流转；新建 / 编辑 / 审批按钮仅提示只读</p></div>
+      <div class="flow-grid" id="flowGrid"></div>
+    </section>
+
+    <!-- ============ APPROVALS ============ -->
+    <section id="approvals">
+      <div class="sec-head"><h2>统一审批中心</h2><p>示例待办 18 项汇总（此处列示 8 项代表性单据）</p></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>示例单据</th><th>类型</th><th>发起人（示例）</th><th>当前节点</th><th>金额（示例）</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody id="apprBody"></tbody>
+      </table></div>
+      <p style="font-size:12.5px;color:var(--muted)">硬规则：提交人不能审批自己提交的单据（自审禁止）；制单、复核、付款由不同人员执行。演示版点击「同意 / 驳回」只会提示只读，不会改变任何状态。</p>
+    </section>
+
+    <!-- ============ ROLES ============ -->
+    <section id="roles">
+      <div class="sec-head"><h2>角色与权限 · 25 个角色</h2><p>切换角色预览其可见范围（仅预览，不改变数据）；新增的印章 / 考勤 / QMS / 计量 / 资产 / 物业 / 流程管理员为待公司确认角色</p></div>
+      <div class="role-bar" id="roleBar"></div>
+      <div class="role-view" id="roleView"></div>
+      <h3 style="font-size:15px;margin:14px 0 8px">权限矩阵摘要（示例口径）</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>功能域</th><th>总裁</th><th>部门负责人</th><th>销售人员</th><th>采购专员</th><th>财务 / 出纳</th><th>HR / 行政</th><th>IT 管理员</th></tr></thead>
+        <tbody>
+          <tr><td>经营驾驶舱</td><td class="yes">全公司</td><td class="part">本部门</td><td class="part">本人指标</td><td class="no">—</td><td class="part">财务口径</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td>客户与商机</td><td class="yes">全公司</td><td class="part">本部门</td><td class="part">本人客户</td><td class="no">—</td><td class="part">应收查看</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td>采购与供应商</td><td class="yes">全公司</td><td class="part">本部门申请</td><td class="no">—</td><td class="part">经办范围</td><td class="part">付款复核</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td>费用报销</td><td class="yes">终审</td><td class="part">本部门初审</td><td class="part">本人单据</td><td class="part">本人单据</td><td class="part">复核 / 支付</td><td class="part">本人单据</td><td class="no">—</td></tr>
+          <tr><td>员工档案 / 薪酬相关</td><td class="yes">全公司</td><td class="part">本部门基本信息</td><td class="no">—</td><td class="no">—</td><td class="part">核算所需</td><td class="yes">HR 维护</td><td class="no">—</td></tr>
+          <tr><td>法人数据范围</td><td class="yes">集团汇总</td><td class="part">本法人</td><td class="part">本法人·本人</td><td class="part">本法人</td><td class="part">本法人账套</td><td class="part">本法人</td><td class="no">—</td></tr>
+          <tr><td>敏感流程（23 项）</td><td class="part">审批授权</td><td class="no">默认不授权</td><td class="no">默认不授权</td><td class="no">默认不授权</td><td class="part">逐项授权</td><td class="part">逐项授权</td><td class="no">默认不授权</td></tr>
+          <tr><td>账号与权限配置</td><td class="part">审批</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">执行配置</td></tr>
+        </tbody>
+      </table></div>
+      <div class="card" style="margin-top:12px">
+        <h3>职责分离硬规则</h3>
+        <ul style="margin:0;padding-left:20px;font-size:13.5px">
+          <li>自审禁止：任何人不能审批自己提交的单据，系统在提交时自动跳过本人节点。</li>
+          <li>制单 / 复核 / 付款三分离：同一笔付款的三个动作必须由不同账号完成。</li>
+          <li>数据范围四档：本人 / 本部门 / 本法人 / 集团授权，角色决定上限，账号可再收窄、不可放大；普通角色只看本法人（本部 / 浙江明康 / 云南明峰），跨法人查看与审批须集团授权并留审计。</li>
+          <li>敏感流程单独授权：薪酬导入与发放、绩效、监控视频查询/拷贝、数据查询、IT 权限、激活码、印章刻制与借用、营业执照借用等 23 项默认不授权，逐项确认后才开通。</li>
+          <li>离职即停用：员工离职流程办结后账号自动停用，客户与在办单据按「客户继承」规则交接。</li>
+          <li>全程留痕：审批、改权、导出均写入审计日志，总裁与 IT 管理员可查、不可改。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ ORG ============ -->
+    <section id="org">
+      <div class="sec-head"><h2>组织架构 · 3 个法人 / 13 个预置部门</h2><p>部门与正式版一致；人员姓名均为示例占位，不含真实员工信息</p></div>
+      <div class="entity-grid">
+        <div class="entity"><b>峰瑞医疗（本部）</b><p>FMI Medical · 总裁：胡总</p><p>本部部门、合同、印章、证照与财务账套在本法人范围内管理。</p></div>
+        <div class="entity sub"><b>浙江明康</b><p>子公司（完整法定名称待公司补充）</p><p>数据与本部隔离；本法人员工只看本法人数据，集团授权角色可汇总。</p></div>
+        <div class="entity sub"><b>云南明峰</b><p>子公司（完整法定名称待公司补充）</p><p>云南明峰采购申请固定归属本法人；账套、印章、证照单独管理。</p></div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 12px">法人数据隔离：合同、印章、证照、财务账套均按法人分开；跨法人审批与集团汇总仅对经授权角色开放并全程留痕。以下 13 个部门为本部预置部门，子公司部门在正式版按各自组织导入。</p>
+      <div class="org-grid" id="orgGrid"></div>
+    </section>
+
+    <!-- ============ INTEGRATION ============ -->
+    <section id="integration">
+      <div class="sec-head"><h2>集成中心</h2><p>钉钉、用友 U8、QMS、门禁 IC 卡与监控均为「待联调」状态，正式版部署时按接口授权联调</p></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>钉钉对接目录 <span class="tag">状态：待联调</span></h3>
+          <table>
+            <tr><th>接口</th><th>方向</th><th>用途</th></tr>
+            <tr><td>组织架构同步</td><td>钉钉 → 本系统</td><td>部门、员工、离职停用</td></tr>
+            <tr><td>扫码 / 免登登录</td><td>钉钉 → 本系统</td><td>同事账号登录</td></tr>
+            <tr><td>审批待办推送</td><td>本系统 → 钉钉</td><td>待办提醒与跳转</td></tr>
+            <tr><td>考勤与外勤签到</td><td>钉钉 → 本系统</td><td>签到记录回流</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3>用友 U8 对接目录 <span class="tag">状态：待联调</span></h3>
+          <table>
+            <tr><th>接口</th><th>方向</th><th>用途</th></tr>
+            <tr><td>基础档案同步</td><td>双向（以 U8 为主）</td><td>客户、供应商、存货、科目</td></tr>
+            <tr><td>销售订单 / 发货</td><td>本系统 → U8</td><td>生成销售出库与应收</td></tr>
+            <tr><td>采购订单 / 入库</td><td>本系统 → U8</td><td>生成采购入库与应付</td></tr>
+            <tr><td>付款与凭证</td><td>本系统 → U8</td><td>付款单与记账凭证</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3>字段映射示例 <span class="tag">（示例字段，联调时以双方实际字段为准）</span></h3>
+        <div class="tbl-wrap" style="border:none"><table>
+          <thead><tr><th>业务对象</th><th>本系统字段（示例）</th><th>U8 字段（示例）</th><th>主数据归属</th></tr></thead>
+          <tbody>
+            <tr><td>客户档案</td><td>客户编码 KH-示例-0001</td><td>客户编码 / 客户名称</td><td>U8 为主，系统引用</td></tr>
+            <tr><td>销售订单</td><td>订单号 SO-示例-0231</td><td>销售订单号 / 金额 / 税率</td><td>本系统发起，U8 落账</td></tr>
+            <tr><td>采购付款</td><td>付款单 FK-示例-0089</td><td>付款单 / 结算方式</td><td>本系统审批，U8 记账</td></tr>
+            <tr><td>员工档案</td><td>工号（待公司补充）</td><td>人员编码</td><td>钉钉组织为主，系统维护业务属性</td></tr>
+          </tbody>
+        </table></div>
+<table style="margin-top:6px">
+          <tr><th>集成对象</th><th>方向</th><th>用途</th><th>状态</th></tr>
+          <tr><td>QMS / ECN</td><td>双向</td><td>QMS 文件变更通知、ECN 与设计变更沟通</td><td>待联调</td></tr>
+          <tr><td>门禁 IC 卡</td><td>本系统 → 门禁</td><td>IC 卡申请、领用、回收与权限变更下发</td><td>待联调</td></tr>
+          <tr><td>监控系统</td><td>本系统 → 监控</td><td>监控视频查询/拷贝申请审批后授权（敏感流程）</td><td>待联调</td></tr>
+        </table>
+        <div class="btn-row">
+          <button class="btn" data-ro>测试连接</button>
+          <button class="btn ghost" data-ro>同步主数据</button>
+        </div>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:0">说明：在取得钉钉管理员授权、U8 接口授权及 QMS / 门禁 / 监控对接条件之前，集成状态如实显示「待联调」，演示版不会模拟同步成功。U8 账套按本部、浙江明康、云南明峰三个法人分别对接。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <p><b>峰瑞医疗 / FMI Medical</b> · FMI Medical Management System Demo（只读演示版）· 本部下辖浙江明康、云南明峰 · 总裁胡总</p>
+  <p>本演示仅供内部评审使用，页面中的客户、员工、单据与金额均为标注“示例”的虚构内容，不含真实客户、员工个人信息及银行账号、证件号码等敏感信息。峰瑞医疗为本系统显示品牌，不代表已完成工商注册或商标核准；法定名称以公司登记为准。同事协作请等待正式版部署后使用账号登录。</p>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card modal-wrap">
+    <button class="btn ghost modal-close" id="modalClose" style="right:12px;top:12px" aria-label="关闭">关闭 ✕</button>
+    <h3 id="modalTitle"></h3>
+    <div class="meta" id="modalMeta"></div>
+    <dl id="modalBody"></dl>
+    <div class="btn-row" id="modalActions"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var BOARDS=[
+ {id:"hr",name:"一、组织人事",modules:"模块：组织与人事",nodes:[
+  ["组织架构","部门、岗位与汇报关系维护","维护 13 个预置部门的层级、负责人与岗位编制。"],
+  ["员工档案","员工基本信息与任职记录","集中管理员工基本信息、岗位、入职日期与状态，不含证件号码等敏感信息（演示为示例占位）。"],
+  ["入职管理","入职申请与审批入职","新员工入职走审批流：部门提出 → HR 审核 → 总裁确认，办结后自动建档。"],
+  ["离职管理","离职申请、交接与账号停用","离职审批、客户与单据交接清单、账号自动停用一站式办结。"],
+  ["人事异动","调岗、调部门与晋升记录","异动审批后同步更新岗位、数据范围与审批链。"],
+  ["人事合同","劳动合同登记与到期提醒","登记合同期限并在到期前提醒续签，支持附件归档。"],
+  ["人事报表","在职、入离职与异动统计","按部门统计人数、入离职与异动，支持导出（演示版仅预览）。"]]},
+ {id:"admin",name:"二、行政办公",modules:"模块：行政办公 · 合同管理 · 证照管理",nodes:[
+  ["用印申请","公章使用申请与审批","用印事由、文件与份数登记，审批通过后行政登记用印。"],
+  ["接待申请","来访接待安排申请","来访单位、人数与接待标准申请，行政统一安排。"],
+  ["礼品申请","商务礼品领用申请","礼品领用事由与数量审批，避免超标准领用。"],
+  ["用车申请","公务用车申请与派车","用车时间、目的地与事由申请，行政派车并记录里程。"],
+  ["会议室管理","会议室预订与使用记录","按时间段预订会议室，冲突自动提示。"],
+  ["合同类型","合同分类与模板管理","维护销售、采购、服务等合同类型与编号规则。"],
+  ["合同相关方","合同相对方信息管理","维护合同相对方名称、联系人与履约信息（演示为示例）。"],
+  ["合同评审","合同条款多部门评审","法务、财务、业务多方会签评审，意见留痕。"],
+  ["合同变更","合同补充与变更审批","金额、期限等变更走审批并保留变更前后对照。"],
+  ["合同归档","合同原件归档管理","评审、用印后统一归档，记录存放位置与借阅。"],
+  ["合同台账","全部合同统一台账","按类型、金额、到期日查询全部合同，支持到期提醒。"],
+  ["证照类别","公司证照分类维护","维护营业执照、医疗器械相关证照等类别（演示为示例类别）。"],
+  ["证照录入","证照信息登记","登记证照编号、发证机关与有效期，上传扫描件。"],
+  ["证照档案","证照档案集中保管","全部证照集中查阅，按权限开放。"],
+  ["到期提醒","证照到期自动预警","到期前 90 / 60 / 30 天分级预警并推送责任人。"]]},
+ {id:"sales",name:"三、销售管理",modules:"模块：客户与商机 · 销售执行 · 售后与应收",nodes:[
+  ["客户档案","医院与经销商客户主档","维护医院、经销商等客户档案：等级、区域、负责人（演示均为示例客户）。"],
+  ["客户档案查询","多条件检索客户","按名称、区域、等级、负责人快速检索客户档案。"],
+  ["客户分类","按等级与类型分层管理","A/B/C 等级与直销 / 经销分类，支撑差异化跟进策略。"],
+  ["联系人管理","客户联系人维护","维护科室、采购等关键联系人及职务（演示为示例，不含真实联系方式）。"],
+  ["客户公海池","未分配客户公共池","无人跟进的客户进入公海，销售可按规则领取。"],
+  ["客户继承","离职 / 调岗客户交接","人员变动时客户与商机批量交接，原跟进记录完整保留。"],
+  ["客户拜访","拜访计划与记录","登记拜访目的、结果与下一步计划，主管可点评。"],
+  ["外勤签到","拜访现场定位签到","外勤拜访现场签到，与拜访记录自动关联。"],
+  ["工作日志","销售日报与周报","日报、周报在线提交，主管批阅留痕。"],
+  ["项目阶段推进","商机 S1–S7 阶段管理","商机按 S1–S7 阶段推进，每次推进记录依据与预计金额。"],
+  ["项目预测","签约概率与预计金额预测","按阶段权重自动测算预测金额，支撑月度经营预测。"],
+  ["销售漏斗","分阶段商机漏斗视图","即驾驶舱漏斗：各阶段项目数与金额一目了然。"],
+  ["报价管理","报价单编制与审批","报价按产品线编制，超授权折扣自动升级审批。"],
+  ["招投标管理","投标项目全过程管理","招标信息、标书、保证金与中标结果统一登记。"],
+  ["销售报表","销售多维统计报表","按区域、产品、人员统计签约、回款与漏斗转化。"],
+  ["销售订单","订单录入与审批","订单关联客户与商机，审批后进入发货与应收环节。"],
+  ["发货通知单","发货指令与物流跟踪","订单生成发货通知，登记物流与签收信息。"],
+  ["客诉管理","客户投诉登记与处理","投诉分级、责任部门与处理时限全程跟踪。"],
+  ["销售退/换货","退换货申请与审批","退换货原因、数量与入库衔接，审批后冲减应收。"],
+  ["客诉扣款","客诉责任扣款处理","客诉造成的扣款登记审批，与对账单联动。"],
+  ["销售应收","应收账款与账龄管理","按客户汇总应收、账龄与逾期，逾期自动预警。"],
+  ["销售对账单","与客户定期对账","生成对账单并记录客户确认结果，差异留痕处理。"]]},
+ {id:"proc",name:"四、采购供应链",modules:"模块：供应商管理 · 采购执行",nodes:[
+  ["供应商档案","供应商主档管理","维护供应商资质、品类与合作状态（演示均为示例供应商）。"],
+  ["供应商档案查询","多条件检索供应商","按名称、品类、状态快速检索供应商。"],
+  ["供应商准入审核","新供应商准入审批","资质、样品与商务条件审核通过后方可下单。"],
+  ["供应商淘汰","不合格供应商退出","绩效不合格或资质失效的供应商审批退出并冻结。"],
+  ["采购申请","各部门采购需求申请","需求部门提交申请，负责人审批后进入需求池。"],
+  ["采购需求池","待处理需求汇总分配","全部待采购需求集中排队，按品类分配采购员。"],
+  ["采购任务分配","采购员任务分派","主管将需求分派给采购专员并设定完成时限。"],
+  ["询比价审批","多家报价比选审批","至少两家报价比选，选定理由留痕后审批。"],
+  ["采购合同","采购合同评审与签订","复用合同评审流程，签订后关联采购订单。"],
+  ["采购订单","采购订单下达与跟踪","订单关联合同与需求，跟踪到货与入库进度。"],
+  ["委外加工","委外加工订单管理","委外发料、加工与回货登记，费用单独核算。"],
+  ["采购退款","采购退款申请与跟踪","预付款退回、质量退款登记并跟踪到账。"],
+  ["供应商对账","与供应商定期对账","按订单、入库与发票三方核对，差异留痕。"],
+  ["采购发票","采购发票登记（采购侧）","登记收到的采购发票并推送财务核验。"],
+  ["采购付款","采购付款申请（采购侧）","采购侧发起付款申请，财务复核后支付。"],
+  ["采购报表","采购多维统计报表","按品类、供应商统计采购额、准时率与价格走势。"]]},
+ {id:"fin",name:"五、财务管理",modules:"模块：费用管理 · 借款与支付 · 发票与银企",nodes:[
+  ["费用档案","费用科目与标准维护","维护费用类型、报销标准与对应科目。"],
+  ["事前申请","支出事前审批","差旅、采购等支出先申请后发生，超标准自动升级审批。"],
+  ["报销申请","费用报销单提交","关联事前申请填报报销，票据影像一并提交。"],
+  ["报销审批","报销多级审批","部门负责人初审、财务复核、按金额分级终审。"],
+  ["报销单据","报销单据台账","全部报销单据状态与支付进度统一查询。"],
+  ["借款/备用金申请","个人借款与部门备用金","借款事由、金额与预计归还日期申请。"],
+  ["借款/备用金审批","借款审批与额度控制","按职级额度审批，未还清借款再次申请自动拦截提示。"],
+  ["还款统计","借款归还与核销统计","还款、报销冲抵与未还余额统计，超期提醒。"],
+  ["对公支付事前申请","对公付款事前审批","对公付款先审批后支付，关联合同或订单。"],
+  ["采购发票（财务）","采购发票财务核验","财务侧核验发票真伪、金额与入库匹配。"],
+  ["采购付款（财务）","采购付款复核与排款","财务复核付款单、安排排款计划，出纳执行支付。"],
+  ["发票管理","销项与进项发票台账","发票开具、认证与作废统一台账管理。"],
+  ["银企支付","银企直联付款","审批完成的付款单经银企通道支付（正式版对接银行）。"],
+  ["实施调试","财务模块实施与联调","上线实施、科目与期初数据调试的专用节点。"]]},
+ {id:"int",name:"六、系统集成",modules:"模块：基础集成 · 财务集成 · 业务集成",nodes:[
+  ["基础信息对接","钉钉组织与基础档案同步","钉钉部门员工、U8 基础档案同步，状态：待联调。"],
+  ["财务业务对接","与用友 U8 财务对接","付款、发票与凭证对接 U8，状态：待联调。"],
+  ["销售业务对接","销售单据与 U8 对接","销售订单、发货与应收对接 U8，状态：待联调。"],
+  ["采购业务对接","采购单据与 U8 对接","采购订单、入库与应付对接 U8，状态：待联调。"]]}
+];
+
+var FLOWS=[
+ {t:"入职审批",doc:"单据 RZ-示例-0036 · 示例员工（影像销售岗）",steps:["部门提出","HR 审核","总裁确认","建档完成"],desc:"新员工入职经部门、HR、总裁三级确认后自动生成员工档案，并触发人事合同签订提醒。",kv:[["发起部门","国内销售部（示例）"],["岗位","销售工程师（示例）"],["当前状态","已办结 · 待签人事合同"]]},
+ {t:"客户 360° 与商机推进",doc:"客户 KH-示例-0001 · 示例 A 医院",steps:["S1 线索","S3 报价","S5 招投标","S6 合同评审"],desc:"客户档案、联系人、拜访记录、商机阶段与历史订单集中在一个视图；当前商机推进至 S6，预计金额 ¥420 万（示例）。",kv:[["客户等级","A 级（示例）"],["负责人","销售人员（示例）"],["预计签约","下月（示例）"]]},
+ {t:"销售订单 → 应收对账",doc:"订单 SO-示例-0231 · DR 影像设备（示例）",steps:["订单审批","发货通知","签收确认","应收登记","对账确认"],desc:"订单审批后自动生成发货通知单，签收后登记应收 ¥186 万（示例），并已生成本期对账单待客户确认。",kv:[["订单金额","¥186 万（示例）"],["已回款","¥120 万（示例）"],["应收余额","¥66 万（示例）"]]},
+ {t:"采购申请 → 付款",doc:"采购 PO-示例-0117 · 探测器组件（示例）",steps:["采购申请","询比价审批","采购订单","到货对账","付款申请"],desc:"申请经询比价（3 家报价）审批后下单，到货完成供应商对账，付款申请已提交财务复核。",kv:[["采购金额","¥58 万（示例）"],["比价家数","3 家（示例）"],["当前状态","待财务复核"]]},
+ {t:"事前申请 → 报销",doc:"报销 BX-示例-0520 · 出差费用（示例）",steps:["事前申请","费用发生","报销提交","部门初审","财务复核"],desc:"出差前已通过事前申请 SQ-示例-0198，报销 ¥8,640（示例）与事前预算自动比对，超标项已标红说明。",kv:[["事前预算","¥9,000（示例）"],["报销金额","¥8,640（示例）"],["当前状态","财务复核中"]]},
+ {t:"合同评审 → 用印归档",doc:"合同 HT-示例-0074 · 经销协议（示例）",steps:["合同起草","多部门评审","用印申请","签订归档"],desc:"合同经业务、财务、质量法规会签评审，用印申请审批通过，签订后已归档至合同台账并设置到期提醒。",kv:[["合同金额","¥320 万（示例）"],["评审部门","业务 / 财务 / 质量法规"],["当前状态","已归档"]]},
+ {t:"证照到期预警",doc:"证照 ZZ-示例-0012 · 经营备案凭证（示例）",steps:["证照录入","档案保管","30 天预警","续办中"],desc:"证照有效期进入 30 天窗口后自动预警并推送行政主管，续办材料清单已生成（示例）。",kv:[["到期日","下月（示例）"],["责任部门","行政部"],["当前状态","续办中"]]},
+ {t:"统一审批中心",doc:"全公司待办汇总（示例 18 项）",steps:["待办汇总","分级审批","超时提醒","审计留痕"],desc:"全部板块的待审批单据集中呈现，按金额与类型分级路由；超 48 小时自动提醒，审批全程留痕。",kv:[["待办总数","18 项（示例）"],["超时项","3 项（示例）"],["自审规则","系统自动拦截"]]}
+];
+
+var APPROVALS=[
+ ["BX-示例-0520","报销审批","报销人（示例）","财务复核","¥8,640","待复核"],
+ ["FK-示例-0089","采购付款","采购专员（示例）","财务总监审批","¥58 万","审批中"],
+ ["YY-示例-0031","用印申请","销售人员（示例）","行政主管审批","—","审批中"],
+ ["RZ-示例-0037","入职审批","HR 专员（示例）","总裁确认","—","待确认"],
+ ["CG-示例-0142","采购申请","售后主管（示例）","采购负责人审批","¥12.6 万","审批中"],
+ ["JK-示例-0025","借款申请","销售人员（示例）","部门负责人审批","¥20,000","待审批"],
+ ["HT-示例-0075","合同评审","市场主管（示例）","多部门会签","¥150 万","会签中"],
+ ["SQ-示例-0201","事前申请","行政专员（示例）","行政主管审批","¥6,500","待审批"]
+];
+
+var ROLES=[
+ ["总裁","胡总","全公司","查看全部驾驶舱、终审大额单据、审批账号权限变更；不经办具体单据。"],
+ ["副总裁","分管领导（示例）","分管板块","分管板块内审批与经营查看，跨板块仅查看汇总。"],
+ ["人力资源总监","HR 负责人（示例）","全公司人事","人事审批、员工档案维护与人事报表。"],
+ ["人力资源专员","HR 专员（示例）","人事经办范围","入离职经办、合同登记，不能审批本人经办单据。"],
+ ["行政主管","行政负责人（示例）","行政全域","用印、接待、用车审批与证照档案管理。"],
+ ["行政专员","行政专员（示例）","行政经办范围","会议室、接待经办与证照录入。"],
+ ["国内销售总监","销售负责人（示例）","国内销售全域","国内客户、商机、订单审批与团队报表。"],
+ ["国际销售总监","销售负责人（示例）","国际销售全域","国际客户、商机、订单审批与团队报表。"],
+ ["销售人员","销售人员（示例）","本人","本人客户、商机、拜访、订单与报销单据。"],
+ ["市场主管","市场负责人（示例）","市场全域","招投标管理、市场活动与合同发起。"],
+ ["采购负责人","采购负责人（示例）","采购全域","采购任务分配、询比价与采购订单审批。"],
+ ["采购专员","采购专员（示例）","经办范围","询比价经办、订单跟踪与供应商对账。"],
+ ["财务总监","财务负责人（示例）","财务全域","付款终审（额度内）、发票与银企支付管理。"],
+ ["财务会计","会计（示例）","财务经办范围","发票核验、报销复核与对账，不能执行支付。"],
+ ["出纳","出纳（示例）","支付执行","按已审批付款单执行支付，不能制单与复核。"],
+ ["售后主管","售后负责人（示例）","售后全域","客诉管理、退换货审批与售后采购申请。"],
+ ["质量法规主管","质量法规负责人（示例）","质量法规全域","合同会签、证照合规查看与质量相关审批。"],
+ ["IT 管理员","系统管理员（示例）","系统配置","账号开通、角色配置与集成联调；无业务审批权，操作全程留痕。"],
+ ["印章管理员","待公司确认","本法人印章","印章刻制、借用与用印登记管理；印章类敏感流程须单独授权。"],
+ ["考勤管理员","待公司确认","本法人考勤","请假、加班、补卡与假期维护的考勤规则维护与核对。"],
+ ["QMS 管理员","待公司确认","质量体系","QMS 文件变更通知、ECN 与标准件评价发布等流程维护。"],
+ ["计量管理员","待公司确认","计量设备","计量设备校准确认、借用/归还与报废管理。"],
+ ["资产管理员","待公司确认","本法人资产","固定资产与信息资产的入库、领用、转移、处置管理。"],
+ ["物业管理员","待公司确认","园区物业","车辆登记、停车优惠券与园区 IC 卡管理。"],
+ ["流程管理员","待公司确认","流程目录","176 条生产流程的目录维护、波次迁移与流程 Owner 协调；无业务审批权。"]
+];
+
+var DEPTS=[
+ ["总裁办","公司经营决策与综合协调","负责人：胡总"],
+ ["人力资源部","招聘、入离职、合同与人事报表","负责人：（示例）"],
+ ["行政部","用印、接待、用车、会议室与证照","负责人：（示例）"],
+ ["国内销售部","国内医院与经销商客户销售","负责人：（示例）"],
+ ["国际销售部","海外市场客户与订单销售","负责人：（示例）"],
+ ["市场部","品牌、展会与招投标支持","负责人：（示例）"],
+ ["采购供应链部","供应商、采购与委外加工","负责人：（示例）"],
+ ["财务部","费用、发票、付款与银企支付","负责人：（示例）"],
+ ["研发部","产品研发与技术支持","负责人：（示例）"],
+ ["生产制造部","生产计划与制造交付","负责人：（示例）"],
+ ["质量法规部","质量体系与注册法规","负责人：（示例）"],
+ ["售后服务部","安装、维修与客户投诉处理","负责人：（示例）"],
+ ["信息技术部","系统运维、账号与集成联调","负责人：（示例）"]
+];
+
+var FUNNEL=[
+ ["S1 线索登记",26,"¥980 万",100],["S2 需求确认",19,"¥780 万",88],["S3 方案报价",14,"¥720 万",73],
+ ["S4 商务谈判",11,"¥560 万",57],["S5 招投标",9,"¥480 万",49],["S6 合同评审",8,"¥420 万",43],["S7 赢单签约",8,"¥1,286 万*",100]
+];
+var BARS=[["7月",820],["8月",940],["9月",1015],["10月",1120],["11月",1198],["12月",1286]];
+
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.className='toast show';clearTimeout(t._h);t._h=setTimeout(function(){t.className='toast'},3200)}
+function ro(){toast('演示版为只读模式：不能录入、审批或保存。此操作在正式版部署后，使用有权限的账号登录即可办理。')}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-ro]');if(b)ro()});
+
+/* funnel + bars */
+document.getElementById('funnel').innerHTML=FUNNEL.map(function(r){
+  var w=r[0].indexOf('S7')===0?33:r[3];
+  return '<div class="funnel-row"><span>'+r[0]+'</span><div class="funnel-bar" style="width:'+w+'%"></div><span class="amt">'+r[1]+' 个 · '+r[2]+'</span></div>';
+}).join('')+'<p style="font-size:12px;color:var(--muted);margin:4px 0 0">* S7 金额为本月实际签约额，与在途阶段金额口径不同，故不计入漏斗在途合计 ¥3,940 万（S1–S6 合计，含 S6 ¥420 万）。</p>';
+var maxB=1286;
+document.getElementById('orderBars').innerHTML=BARS.map(function(b){
+  return '<div class="bar-col"><b>'+b[1]+'</b><div class="bar" style="height:'+Math.round(b[1]/maxB*104)+'px"></div><span>'+b[0]+'</span></div>';
+}).join('');
+
+/* entity switch (demo figures: subsidiaries sum to group) */
+var ENTITIES={
+ group:{note:"当前为集团汇总（本部 + 浙江明康 + 云南明峰）；普通角色只看本法人，集团授权角色可看汇总。",sales:"¥1,286 万",salesSub:"目标 ¥1,500 万 · 完成 <b>85.7%</b>",orders:"42 单",ordersSub:"待发货 9 单 · 本月新增 13 单",ar:"¥864 万",arSub:"其中逾期 ¥96 万 · 占 <b>11.1%</b>",appr:"18 项",apprSub:"超 48 小时未处理 3 项 · 见审批中心"},
+ hq:{note:"当前为峰瑞医疗本部口径（示例）；本部员工只看本法人数据。",sales:"¥842 万",salesSub:"目标 ¥980 万 · 完成 <b>85.9%</b>",orders:"27 单",ordersSub:"待发货 6 单 · 本月新增 8 单",ar:"¥562 万",arSub:"其中逾期 ¥62 万 · 占 <b>11.0%</b>",appr:"11 项",apprSub:"超 48 小时未处理 2 项 · 见审批中心"},
+ mingkang:{note:"当前为浙江明康口径（示例）；子公司数据与本部隔离。",sales:"¥286 万",salesSub:"目标 ¥340 万 · 完成 <b>84.1%</b>",orders:"9 单",ordersSub:"待发货 2 单 · 本月新增 3 单",ar:"¥188 万",arSub:"其中逾期 ¥21 万 · 占 <b>11.2%</b>",appr:"4 项",apprSub:"超 48 小时未处理 1 项 · 见审批中心"},
+ yunnan:{note:"当前为云南明峰口径（示例）；子公司数据与本部隔离。",sales:"¥158 万",salesSub:"目标 ¥180 万 · 完成 <b>87.8%</b>",orders:"6 单",ordersSub:"待发货 1 单 · 本月新增 2 单",ar:"¥114 万",arSub:"其中逾期 ¥13 万 · 占 <b>11.4%</b>",appr:"3 项",apprSub:"无超 48 小时未处理项 · 见审批中心"}
+};
+document.querySelectorAll('[data-entity]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('[data-entity]').forEach(function(x){x.classList.remove('on')});
+    btn.classList.add('on');
+    var e=ENTITIES[btn.getAttribute('data-entity')];
+    document.getElementById('entityNote').textContent=e.note;
+    document.getElementById('kpiSales').textContent=e.sales;
+    document.getElementById('kpiSalesSub').innerHTML=e.salesSub;
+    document.getElementById('kpiOrders').textContent=e.orders;
+    document.getElementById('kpiOrdersSub').textContent=e.ordersSub;
+    document.getElementById('kpiAr').textContent=e.ar;
+    document.getElementById('kpiArSub').innerHTML=e.arSub;
+    document.getElementById('kpiAppr').textContent=e.appr;
+    document.getElementById('kpiApprSub').textContent=e.apprSub;
+  });
+});
+
+/* boards */
+var boardsEl=document.getElementById('boards');
+boardsEl.innerHTML=BOARDS.map(function(b){
+  return '<div class="board" data-board="'+b.id+'"><h3>'+b.name+' <span class="cnt">'+b.modules+' · '+b.nodes.length+' 个节点</span></h3><div class="mod-grid">'+
+   b.nodes.map(function(n,i){return '<button class="node" data-board-id="'+b.id+'" data-idx="'+i+'"><b>'+n[0]+'</b><span>'+n[1]+'</span><span class="st">示例数据 · 点击查看</span></button>'}).join('')+
+   '</div></div>';
+}).join('');
+
+var curFilter='all';
+function applyFilter(){
+  var q=(document.getElementById('nodeSearch').value||'').trim();
+  var any=false;
+  document.querySelectorAll('.board').forEach(function(bd){
+    var bid=bd.getAttribute('data-board'); var vis=0;
+    bd.querySelectorAll('.node').forEach(function(nd){
+      var show=(curFilter==='all'||curFilter===bid)&&(!q||nd.textContent.indexOf(q)>-1);
+      nd.style.display=show?'':'none'; if(show)vis++;
+    });
+    bd.style.display=vis?'':'none'; if(vis)any=true;
+  });
+  document.getElementById('noResult').style.display=any?'none':'';
+}
+document.getElementById('nodeSearch').addEventListener('input',applyFilter);
+document.querySelectorAll('[data-filter]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('[data-filter]').forEach(function(x){x.classList.remove('on')});
+    btn.classList.add('on'); curFilter=btn.getAttribute('data-filter'); applyFilter();
+  });
+});
+
+/* modal */
+var modal=document.getElementById('modal');
+function openModal(title,meta,rows,actions){
+  document.getElementById('modalTitle').textContent=title;
+  document.getElementById('modalMeta').textContent=meta;
+  document.getElementById('modalBody').innerHTML=rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'}).join('');
+  document.getElementById('modalActions').innerHTML=(actions||['新建','编辑']).map(function(a){return '<button class="btn" data-ro>'+a+'</button>'}).join('')+'<button class="btn ghost" id="mClose2">关闭</button>';
+  document.getElementById('mClose2').addEventListener('click',closeModal);
+  modal.classList.add('open');
+}
+function closeModal(){modal.classList.remove('open')}
+document.getElementById('modalClose').addEventListener('click',closeModal);
+modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+
+document.querySelectorAll('.node').forEach(function(nd){
+  nd.addEventListener('click',function(){
+    var b=BOARDS.filter(function(x){return x.id===nd.getAttribute('data-board-id')})[0];
+    var n=b.nodes[+nd.getAttribute('data-idx')];
+    openModal(n[0],'所属板块：'+b.name.replace(/^[一二三四五六]、/,'')+' · '+b.modules,[['功能说明',n[2]],['数据性质','示例数据（虚构），仅用于演示界面与流程'],['操作权限','按角色授权，详见「角色与权限」；演示版只读']]);
+  });
+});
+
+
+/* process center: 16 production categories, 176 flows; wave quotas sum to 91/53/32 */
+var PROC_CATS=[
+ ["印章管理",[10,3,2],"产品销售用印|软件销售用印|采购申请用印|法规印章使用|售后印章使用|印章使用（除销售/售后/法规/采购）|印章借用|法规印章借用|售后印章借用|销售印章借用|招投标文件用印(含报价)|印章刻制|工程专用章使用|报关专用章使用|质量控制印章使用"],
+ ["营销管理",[12,6,3],"销售入职培训（管理员发起）|销售日常工作汇报|营销工作周报|价格审批|激活码申请|发货申请|发货随行单|售后验收通知|彩页申请|设计需求申请|品牌视觉识别系统使用申请|退货|合同申请|产品经理工作内容记录|临床应用培训申请|市场活动申请|市场活动评估|窗口医院考察申请|窗口医院考察反馈|物流信息上传|营销客户到访接待申请"],
+ ["行政管理",[12,5,2],"用车申请|行政办公用品领用|工作联系|日常行政报修|车辆维修/保养|机票预订|会议室预约|客户到访接待|放行单|行政资产采购|行政资产入库|行政司机专用补贴|礼品领用|名片制作|制度会签|公司内部发文审批|内部车辆登记|内部车辆变更|临时车辆登记"],
+ ["财务管理",[11,3,2],"财务其他费用报销|差旅费报销|用款申请|借款申请|开票申请|账套数据采集|售后费用|营业执照借用|非工单物料领用/退料单（非研发）|财务开票信息新增修改删除|出纳及子公司财务审批人变更|盘点差异审批|财务年度预算申报|银行日记账|财务内部划款|月度用款计划"],
+ ["人事管理",[14,9,5],"年度定岗定编审批|岗位超编制申请|用工需求申请|面试评价|员工入职|员工再入职|入职员工账号新建|试用期转正|试用期工作目标设定|员工异动|离职申请|离职申请（管理员发起）|离职工作交接|年度培训计划审批|培训申请|培训记录表(系统触发)|培训实施|薪酬导入|薪酬发放|岗位新增|内部竞聘|年休假调整|劳动合同续签|绩效考核人员触发审批|系统岗位新增|新员工入职培训|内部推荐|实习人员转试用"],
+ ["考勤管理",[8,0,0],"请假|销假|出差申请|加班|补卡|出差撤销|假期维护|加班餐补申请"],
+ ["综合管理",[5,6,3],"资产报废处置审批|QMS文件变更通知自学|工程变更验证物料领用|职业病体检|非标产品定制合规性评估|ECN|ERP物料录入|标准件申请|标准件评价与发布|固定资产购置采购|固定资产验收领用|固定资产转移|固定资产处置审批|子公司设计变更沟通与通知"],
+ ["研发管理",[2,2,2],"研发物料领用|研发项目创建审批|研发机器创建审批|研发样机管理审批|研发物料退库|研发机器禁用审批"],
+ ["生产管理",[2,1,1],"生产/研发物料申请|多能工工时申请|ERP物料借用|ERP物料归还"],
+ ["供应链管理",[4,1,0],"量产物料采购询价比价|研发物料采购询价比价|非受控制件图纸发放|采购申请|云南明峰采购申请"],
+ ["计量设备管理",[1,1,1],"计量设备校准确认|计量设备借用/归还|计量设备报废"],
+ ["IT信息管理",[3,3,1],"系统需求申请|IT运维工单申请|IT相关权限申请|监控视频查询/拷贝申请|数据查询申请|IT项目需求申请单|验机申请"],
+ ["信息资产管理",[4,8,5],"信息资产申请|信息资产采购|IT信息化物料采购询价比价|信息资产入库单|信息资产领用单|信息资产借用单|固定资产处置审批|信息资产回收单|信息资产维修申请|通讯设备申请|通讯设备领用|IC卡申请|IC卡领用|IC卡回收|IC卡权限变更|固定资产配件送修|信息资产配置变更"],
+ ["售后管理",[1,0,0],"售后合同申请"],
+ ["物业管理",[2,3,2],"车辆登记|车辆变更|停车优惠券|园区IC卡申请|园区IC卡领用|园区IC卡权限变更|车辆续费申请"],
+ ["公共类",[0,2,3],"工作请示|工作汇报|内部留言|每周工作汇报|每月工作汇报"]
+];
+var SENSITIVE={"印章刻制":1,"印章借用":1,"法规印章借用":1,"售后印章借用":1,"销售印章借用":1,"激活码申请":1,"价格审批":1,"营业执照借用":1,"出纳及子公司财务审批人变更":1,"财务开票信息新增修改删除":1,"薪酬导入":1,"薪酬发放":1,"绩效考核人员触发审批":1,"入职员工账号新建":1,"系统岗位新增":1,"监控视频查询/拷贝申请":1,"数据查询申请":1,"IT相关权限申请":1,"IC卡权限变更":1,"园区IC卡权限变更":1,"固定资产处置审批":1,"资产报废处置审批":1,"账套数据采集":1};
+var PROCS=[];
+PROC_CATS.forEach(function(c){
+  var names=c[2].split("|");
+  names.forEach(function(n,i){
+    var wave=i<c[1][0]?1:(i<c[1][0]+c[1][1]?2:3);
+    PROCS.push({cat:c[0],name:n,wave:wave,sens:!!SENSITIVE[n]});
+  });
+});
+var procCatSel=document.getElementById('procCat');
+PROC_CATS.forEach(function(c){
+  var o=document.createElement('option');o.value=c[0];o.textContent=c[0]+'（'+c[2].split('|').length+' 条）';procCatSel.appendChild(o);
+});
+var curWave='all';
+function waveLabel(w){return w===1?'第一波':(w===2?'第二波':'第三波')}
+function renderProcs(){
+  var q=(document.getElementById('procSearch').value||'').trim();
+  var cat=procCatSel.value;
+  var shown=0,html='';
+  PROC_CATS.forEach(function(c){
+    if(cat!=='all'&&cat!==c[0])return;
+    var items=PROCS.filter(function(x){return x.cat===c[0]&&(curWave==='all'||x.wave===+curWave)&&(!q||x.name.indexOf(q)>-1||x.cat.indexOf(q)>-1)});
+    if(!items.length)return;
+    shown+=items.length;
+    html+='<div class="proc-cat"><h3>'+c[0]+' <span class="cnt">'+items.length+' 条</span></h3><div class="proc-grid">'+
+      items.map(function(x){
+        var idx=PROCS.indexOf(x);
+        return '<button class="proc-item" data-proc="'+idx+'">'+x.name+'<span class="tags"><span class="wave w'+x.wave+'">'+waveLabel(x.wave)+'迁移</span>'+(x.sens?'<span class="sens">敏感 · 单独授权</span>':'')+'</span></button>';
+      }).join('')+'</div></div>';
+  });
+  document.getElementById('procList').innerHTML=html;
+  document.getElementById('procEmpty').style.display=shown?'none':'';
+  document.getElementById('procCount').textContent='当前显示 '+shown+' 条（生产流程共 176 条：第一波 91 · 第二波 53 · 第三波 32；测试类 7 条不进生产）';
+  document.querySelectorAll('[data-proc]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var x=PROCS[+el.getAttribute('data-proc')];
+      var entityNote=x.name==='云南明峰采购申请'?'固定归属云南明峰':(x.name==='子公司设计变更沟通与通知'||x.name==='出纳及子公司财务审批人变更'?'发起时须选择目标子公司（浙江明康 / 云南明峰）':'发起时选择所属法人（本部 / 浙江明康 / 云南明峰），数据按法人隔离');
+      openModal(x.name,'流程中心 · '+x.cat,[
+        ['所属类别',x.cat],
+        ['迁移波次',waveLabel(x.wave)+'（第一波 91 条 · 第二波 53 条 · 第三波 32 条）'],
+        ['法人范围',entityNote],
+        ['发起权限',x.sens?'敏感流程（23 项清单内）：默认不授权，须逐项单独授权后才能发起或查看':'按角色授权发起，详见「角色与权限」'],
+        ['审批去向','正式版发起后进入统一审批中心，自审禁止、全程留痕'],
+        ['数据性质','流程目录为公司现有 OA 需求；演示版仅供浏览，不能实际发起']
+      ],['发起流程']);
+    });
+  });
+}
+document.getElementById('procSearch').addEventListener('input',renderProcs);
+procCatSel.addEventListener('change',renderProcs);
+document.querySelectorAll('[data-wave]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('[data-wave]').forEach(function(x){x.classList.remove('on')});
+    btn.classList.add('on');curWave=btn.getAttribute('data-wave');renderProcs();
+  });
+});
+renderProcs();
+
+/* flows */
+document.getElementById('flowGrid').innerHTML=FLOWS.map(function(f,i){
+  return '<div class="card flow"><h3>'+f.t+'</h3><button class="doc-link" data-flow="'+i+'">📄 '+f.doc+' ›</button><div class="steps">'+
+   f.steps.map(function(s,j){return (j?'<span class="arr">→</span>':'')+'<span class="step'+(j<f.steps.length-1?' done':'')+'">'+s+'</span>'}).join('')+
+   '</div><p>'+f.desc+'</p><div class="btn-row"><button class="btn" data-ro>新建单据</button><button class="btn ghost" data-ro>编辑</button></div></div>';
+}).join('');
+document.querySelectorAll('[data-flow]').forEach(function(el){
+  el.addEventListener('click',function(){
+    var f=FLOWS[+el.getAttribute('data-flow')];
+    openModal(f.t,f.doc,[['状态流转',f.steps.join(' → ') ]].concat(f.kv).concat([['数据性质','示例单据（虚构），仅供演示']]),['审批通过','驳回']);
+  });
+});
+
+/* approvals */
+document.getElementById('apprBody').innerHTML=APPROVALS.map(function(a){
+  return '<tr><td><button class="doc-link" data-appr="'+a[0]+'">'+a[0]+'</button></td><td>'+a[1]+'</td><td>'+a[2]+'</td><td>'+a[3]+'</td><td>'+a[4]+'</td><td>'+a[5]+'</td><td><button class="btn" data-ro>同意</button> <button class="btn ghost" data-ro>驳回</button></td></tr>';
+}).join('');
+document.querySelectorAll('[data-appr]').forEach(function(el){
+  el.addEventListener('click',function(){
+    var a=APPROVALS.filter(function(x){return x[0]===el.getAttribute('data-appr')})[0];
+    openModal(a[0]+' · '+a[1],'统一审批中心 · 示例单据',[['发起人',a[2]],['当前节点',a[3]],['金额',a[4]],['状态',a[5]],['流转记录','提交 → 部门初审 → '+a[3]+'（示例）'],['数据性质','示例单据（虚构），仅供演示']],['同意','驳回']);
+  });
+});
+
+/* roles */
+var roleBar=document.getElementById('roleBar');
+roleBar.innerHTML=ROLES.map(function(r,i){return '<button class="chip-btn'+(i===0?' on':'')+'" data-role="'+i+'">'+r[0]+'</button>'}).join('');
+function showRole(i){
+  var r=ROLES[i];
+  document.getElementById('roleView').innerHTML='<h3>'+r[0]+' · '+r[1]+'</h3><p>数据范围：<b>'+r[2]+'</b></p><p>'+r[3]+'</p><p>当前为角色预览：驾驶舱、功能节点与审批列表在正式版中会按此范围过滤；演示版切换角色不改变示例数据。</p><div class="btn-row"><button class="btn" data-ro>以该角色新建单据</button></div>';
+  roleBar.querySelectorAll('[data-role]').forEach(function(x){x.classList.toggle('on',+x.getAttribute('data-role')===i)});
+}
+roleBar.addEventListener('click',function(e){var b=e.target.closest('[data-role]');if(b)showRole(+b.getAttribute('data-role'))});
+showRole(0);
+
+/* org */
+document.getElementById('orgGrid').innerHTML=DEPTS.map(function(d,i){
+  return '<div class="org"><b>'+(i+1)+'. '+d[0]+'</b><p>'+d[1]+'</p><p>'+d[2]+'</p></div>';
+}).join('');
+
+/* side nav active */
+var links=document.querySelectorAll('nav.side a');
+var secs=['dashboard','panorama','process','flows','approvals','roles','org','integration'];
+window.addEventListener('scroll',function(){
+  var cur='dashboard';
+  secs.forEach(function(id){var el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<140)cur=id});
+  links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+cur)});
+},{passive:true});
+</script>
+</body>
+</html>
