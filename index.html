@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="data:,">
 <title>FMI Medical Management System Demo</title>
 <style>
@@ -149,6 +148,36 @@ footer{max-width:1440px;margin:0 auto;padding:18px 16px 30px;color:var(--muted);
 .entity.sub{border-top-color:var(--gold)}
 .entity b{font-size:15.5px}
 .entity p{margin:5px 0 0;font-size:12.5px;color:var(--muted)}
+.erp-pipe{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:12px 0}
+.erp-step{flex:1 1 120px;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:10px 11px;font-size:13px}
+.erp-step b{display:block;font-size:13.5px;margin-bottom:2px}
+.erp-step span{color:var(--muted);font-size:12px}
+.erp-step.done{border-color:#bfe0cd;background:#e9f5ee}
+.erp-step.now{border-color:var(--gold);background:#fdf6e3}
+@media (prefers-color-scheme: dark){.erp-step.done{background:#14301f;border-color:#24543a}.erp-step.now{background:#33290f}}
+.erp-arr{align-self:center;color:var(--muted);padding:0 5px;font-size:13px}
+.st-pill{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 9px;font-weight:700;white-space:nowrap}
+.st-ok{background:#e3f2e9;color:#14532d}.st-warn{background:#fdf0d5;color:#7a5410}.st-bad{background:#fde8e5;color:#8f1d13}.st-info{background:#e3ecfd;color:#174a8b}.st-grey{background:var(--chip);color:var(--muted)}
+@media (prefers-color-scheme: dark){.st-ok{background:#14301f;color:#a7d8b8}.st-warn{background:#3a2d10;color:#e8c97a}.st-bad{background:#3d1712;color:#f2a49b}.st-info{background:#16294a;color:#a9c6f2}}
+.age-row{display:grid;grid-template-columns:86px 1fr 92px;gap:10px;align-items:center;margin-bottom:7px;font-size:13px}
+.age-track{height:16px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.age-fill{height:100%;background:var(--navy);border-radius:4px}
+.age-fill.hot{background:var(--danger)}
+.age-row .amt{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.trace-chain{list-style:none;margin:10px 0 0;padding:0}
+.trace-chain li{position:relative;padding:0 0 14px 26px;font-size:13.5px}
+.trace-chain li::before{content:"";position:absolute;left:6px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--gold);border:2px solid var(--navy)}
+.trace-chain li::after{content:"";position:absolute;left:10px;top:20px;bottom:0;width:1px;background:var(--line)}
+.trace-chain li:last-child{padding-bottom:0}
+.trace-chain li:last-child::after{display:none}
+.trace-chain small{display:block;color:var(--muted)}
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.road .phase{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--line);border-radius:10px;padding:14px}
+.road .phase.now{border-top-color:var(--gold)}
+.road .phase h3{margin:0 0 6px;font-size:15px}
+.road ul{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
+@media(max-width:1020px){.road{grid-template-columns:1fr}}
+@media(max-width:640px){.erp-pipe{flex-direction:column}.erp-arr{transform:rotate(90deg);padding:2px 0}.age-row{grid-template-columns:72px 1fr 78px}}
 @media(max-width:1020px){.proc-grid{grid-template-columns:1fr 1fr}.entity-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.proc-grid{grid-template-columns:1fr}}
 .empty{padding:22px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px}
@@ -192,10 +221,10 @@ footer{max-width:1440px;margin:0 auto;padding:18px 16px 30px;color:var(--muted);
     <div>
       <h1>峰瑞医疗 · 管理系统</h1>
       <div class="en">FMI Medical Management System</div>
-      <p>峰瑞医疗本部下辖子公司浙江明康、云南明峰。覆盖组织人事、行政、销售、采购、财务与系统集成，并纳入现有 OA 176 条生产流程。本演示版界面与流程与正式版一致，数据全部为标注“示例”的虚构内容。</p>
+      <p>峰瑞医疗本部下辖子公司浙江明康、云南明峰。覆盖组织人事、行政、销售、采购、财务与系统集成，并纳入现有 OA 176 条生产流程；本次新增 ERP 一期业务闭环（销售、采购、库存、追溯与应收应付台账），财务总账仍以用友 U8 为准。本演示版数据全部为标注“示例”的虚构内容。</p>
     </div>
     <div class="brand-meta" aria-label="系统概览">
-      <span>6 大板块</span><span>15 个模块</span><span>78 个功能节点</span><span>176 条生产流程</span><span>25 个角色</span><span>3 个法人</span>
+      <span>ERP 一期</span><span>6 大板块</span><span>78 个功能节点</span><span>176 条生产流程</span><span>25 个角色</span><span>3 个法人</span>
     </div>
   </div>
 </header>
@@ -211,6 +240,7 @@ footer{max-width:1440px;margin:0 auto;padding:18px 16px 30px;color:var(--muted);
       <a href="#approvals">统一审批中心 <span class="n">示例 18 项</span></a>
       <a href="#roles">角色与权限 <span class="n">25 角色</span></a>
       <a href="#org">组织架构 <span class="n">3 法人 · 13 部门</span></a>
+      <a href="#erp">ERP 一期 <span class="n">业务闭环</span></a>
       <a href="#integration">集成中心 <span class="n">待联调</span></a>
     </div>
     <p class="note">板块构成：组织人事 · 行政办公 · 销售管理 · 采购供应链 · 财务管理 · 系统集成。模块明细见「功能全景」中各板块标题。</p>
@@ -359,6 +389,144 @@ footer{max-width:1440px;margin:0 auto;padding:18px 16px 30px;color:var(--muted);
       <div class="org-grid" id="orgGrid"></div>
     </section>
 
+    <!-- ============ ERP PHASE 1 ============ -->
+    <section id="erp">
+      <div class="sec-head"><h2>ERP 一期 · 业务闭环</h2><p>销售、采购、库存、批次/序列号追溯与应收应付台账；全部为示例数据，演示版只读不可保存</p></div>
+      <div class="card" style="margin-bottom:12px">
+        <h3>一期定位：业务 ERP + U8 财务对接</h3>
+        <p style="font-size:13.5px;margin:4px 0">一期先跑通「销售订单 → 发货扣库存 → 应收 → 收款核销」与「采购订单 → 到货入库 → 应付 → 付款核销」两条闭环，库存按批次/序列号追溯；<b>财务总账仍以用友 U8 为准</b>，本系统只做业务单据与应收应付台账，待 U8 接口配置完成后推送落账。数据按峰瑞医疗本部、浙江明康、云南明峰三法人隔离，普通角色只看本法人，集团授权角色可看汇总；采购申请审批通过后可关联生成采购订单，与流程中心 176 条流程衔接。</p>
+      </div>
+
+      <h3 style="font-size:15px;margin:0 0 8px">ERP 工作台 <span style="color:var(--muted);font-weight:400;font-size:12.5px">（集团汇总示例，与驾驶舱口径一致）</span></h3>
+      <div class="kpis">
+        <div class="kpi"><div class="lab">待发货销售订单（示例）</div><div class="val">9 单</div><div class="sub">在手订单 42 单 · 本月新增 13 单</div></div>
+        <div class="kpi"><div class="lab">待到货采购订单（示例）</div><div class="val">7 单</div><div class="sub">其中逾期未到货 <b>2 单</b> · 已提醒采购员</div></div>
+        <div class="kpi"><div class="lab">低库存预警（示例）</div><div class="val">3 项</div><div class="sub">低于安全库存 · 见即时库存表</div></div>
+        <div class="kpi"><div class="lab">逾期应收（示例）</div><div class="val">¥96 万</div><div class="sub">应收余额 ¥864 万 · 占 <b>11.1%</b></div></div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>销售闭环示例：订单 → 发货扣库存 → 应收 → 收款核销</h3>
+        <div class="erp-pipe" aria-label="销售闭环流程">
+          <div class="erp-step done"><b>① 销售订单</b><span>SO-示例-0231 · ¥186 万 · 已审批</span></div><span class="erp-arr">→</span>
+          <div class="erp-step done"><b>② 发货出库</b><span>移动 DR 整机 1 台 · 库存 12 → 11 台</span></div><span class="erp-arr">→</span>
+          <div class="erp-step done"><b>③ 应收登记</b><span>示例 A 医院 · 应收 ¥186 万</span></div><span class="erp-arr">→</span>
+          <div class="erp-step now"><b>④ 收款核销</b><span>已收 ¥120 万 · 余额 ¥66 万待收</span></div>
+        </div>
+        <div class="tbl-wrap" style="border:none"><table>
+          <thead><tr><th>示例单据</th><th>客户 / 物料</th><th>金额 / 数量</th><th>库存影响</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td>SO-示例-0231 销售订单</td><td>示例 A 医院 · 移动 DR 整机</td><td>¥186 万 / 1 台</td><td>—</td><td><span class="st-pill st-ok">已审批</span></td><td><button class="doc-link" data-erp-doc="so">查看单据</button></td></tr>
+            <tr><td>FH-示例-0096 发货单</td><td>序列号 SN-示例-2026-0018</td><td>1 台</td><td>成品仓 12 → 11 台</td><td><span class="st-pill st-ok">已签收</span></td><td><button class="doc-link" data-erp-doc="fh">查看单据</button></td></tr>
+            <tr><td>YS-示例-0140 应收单</td><td>示例 A 医院</td><td>¥186 万</td><td>—</td><td><span class="st-pill st-warn">部分核销</span></td><td><button class="doc-link" data-erp-doc="ys">查看单据</button></td></tr>
+            <tr><td>SK-示例-0077 收款单</td><td>银行转账（示例）</td><td>¥120 万</td><td>—</td><td><span class="st-pill st-ok">已核销</span></td><td><button class="doc-link" data-erp-doc="sk">查看单据</button></td></tr>
+          </tbody>
+        </table></div>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:0">规则演示：发货单过账时才扣减库存并锁定序列号；未签收不生成应收；收款必须核销到具体应收单，余额 ¥66 万进入应收账龄跟踪。</p>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>采购闭环示例：订单 → 到货入库 → 应付 → 付款核销</h3>
+        <div class="erp-pipe" aria-label="采购闭环流程">
+          <div class="erp-step done"><b>① 采购订单</b><span>PO-示例-0117 · ¥58 万 · 已下达</span></div><span class="erp-arr">→</span>
+          <div class="erp-step done"><b>② 到货入库</b><span>探测器组件 20 件 · 库存 26 → 46 件</span></div><span class="erp-arr">→</span>
+          <div class="erp-step done"><b>③ 应付登记</b><span>示例供应商甲 · 应付 ¥58 万</span></div><span class="erp-arr">→</span>
+          <div class="erp-step now"><b>④ 付款核销</b><span>已付 ¥34.8 万 · 余额 ¥23.2 万待付</span></div>
+        </div>
+        <div class="tbl-wrap" style="border:none"><table>
+          <thead><tr><th>示例单据</th><th>供应商 / 物料</th><th>金额 / 数量</th><th>库存影响</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr><td>PO-示例-0117 采购订单</td><td>示例供应商甲 · 探测器组件</td><td>¥58 万 / 20 件</td><td>—</td><td><span class="st-pill st-ok">已到货</span></td><td><button class="doc-link" data-erp-doc="po">查看单据</button></td></tr>
+            <tr><td>RK-示例-0213 入库单</td><td>批次 PC-示例-2607</td><td>20 件</td><td>原料仓 26 → 46 件</td><td><span class="st-pill st-ok">已入库</span></td><td><button class="doc-link" data-erp-doc="rk">查看单据</button></td></tr>
+            <tr><td>YF-示例-0091 应付单</td><td>示例供应商甲</td><td>¥58 万</td><td>—</td><td><span class="st-pill st-warn">部分核销</span></td><td><button class="doc-link" data-erp-doc="yf">查看单据</button></td></tr>
+            <tr><td>FK-示例-0089 付款单</td><td>对公转账（示例）</td><td>¥34.8 万</td><td>—</td><td><span class="st-pill st-ok">已核销</span></td><td><button class="doc-link" data-erp-doc="fk">查看单据</button></td></tr>
+          </tbody>
+        </table></div>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:0">规则演示：到货经检验合格才入库并生成应付；付款沿用制单 / 复核 / 付款三分离，付款单必须核销到具体应付单。</p>
+      </div>
+
+      <div class="grid2" style="margin-top:12px">
+        <div class="card">
+          <h3>即时库存与低库存预警 <span class="tag">（示例 · 峰瑞医疗本部）</span></h3>
+          <div class="tbl-wrap" style="border:none"><table id="invTable">
+            <thead><tr><th>物料（示例）</th><th>仓库</th><th>现存量</th><th>安全库存</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td>WL-示例-0101 移动 DR 整机</td><td>成品仓</td><td>11 台</td><td>8 台</td><td><span class="st-pill st-ok">正常</span></td></tr>
+              <tr><td>WL-示例-0203 探测器组件</td><td>原料仓</td><td>46 件</td><td>40 件</td><td><span class="st-pill st-ok">正常</span></td></tr>
+              <tr><td>WL-示例-0318 高压发生器模块</td><td>原料仓</td><td>6 件</td><td>10 件</td><td><span class="st-pill st-bad">低库存预警</span></td></tr>
+              <tr><td>WL-示例-0420 限束器组件</td><td>原料仓</td><td>18 件</td><td>15 件</td><td><span class="st-pill st-ok">正常</span></td></tr>
+              <tr><td>WL-示例-0512 影像工作站</td><td>成品仓</td><td>3 台</td><td>5 台</td><td><span class="st-pill st-bad">低库存预警</span></td></tr>
+              <tr><td>WL-示例-0607 电池模组</td><td>原料仓</td><td>88 件</td><td>60 件</td><td><span class="st-pill st-ok">正常</span></td></tr>
+              <tr><td>WL-示例-0715 球管组件</td><td>原料仓</td><td>4 件</td><td>6 件</td><td><span class="st-pill st-bad">低库存预警</span></td></tr>
+            </tbody>
+          </table></div>
+          <div class="btn-row">
+            <button class="btn ghost" id="exportInv">导出库存报表（示例 CSV）</button>
+            <button class="btn" data-ro>新建盘点单</button>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:0">收发存、调拨与盘点差异均生成库存流水，可按物料、仓库、批次回查；低于安全库存自动预警并可一键转采购申请（正式版）。</p>
+        </div>
+        <div class="card">
+          <h3>批次 / 序列号追溯 <span class="tag">（示例）</span></h3>
+          <div class="toolbar" style="margin-bottom:4px">
+            <input type="search" id="traceInput" value="SN-示例-2026-0018" aria-label="输入序列号或批次号查询追溯链" placeholder="输入序列号 / 批次号，如 SN-示例-2026-0018">
+            <button class="btn" id="traceBtn">查询追溯</button>
+          </div>
+          <div id="traceResult"></div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:0">可试查：SN-示例-2026-0018（整机序列号）、PC-示例-2607（探测器批次）。演示版仅内置这两条示例追溯链。</p>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:12px">
+        <div class="card">
+          <h3>应收账龄 <span class="tag">（示例 · 合计 ¥864 万，与驾驶舱一致）</span></h3>
+          <div class="age-row"><span>未到期</span><div class="age-track"><div class="age-fill" style="width:100%"></div></div><span class="amt">¥768 万</span></div>
+          <div class="age-row"><span>逾期 1–30 天</span><div class="age-track"><div class="age-fill hot" style="width:7%"></div></div><span class="amt">¥52 万</span></div>
+          <div class="age-row"><span>逾期 31–60 天</span><div class="age-track"><div class="age-fill hot" style="width:4%"></div></div><span class="amt">¥26 万</span></div>
+          <div class="age-row"><span>逾期 61–90 天</span><div class="age-track"><div class="age-fill hot" style="width:2%"></div></div><span class="amt">¥11 万</span></div>
+          <div class="age-row"><span>逾期 90 天以上</span><div class="age-track"><div class="age-fill hot" style="width:1%"></div></div><span class="amt">¥7 万</span></div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:0">逾期合计 ¥96 万；示例 A 医院应收余额 ¥66 万在未到期区间内跟踪，到期前自动提醒销售负责人。</p>
+        </div>
+        <div class="card">
+          <h3>应付账龄 <span class="tag">（示例 · 合计 ¥542 万）</span></h3>
+          <div class="age-row"><span>未到期</span><div class="age-track"><div class="age-fill" style="width:100%"></div></div><span class="amt">¥430 万</span></div>
+          <div class="age-row"><span>逾期 1–30 天</span><div class="age-track"><div class="age-fill hot" style="width:16%"></div></div><span class="amt">¥68 万</span></div>
+          <div class="age-row"><span>逾期 31–60 天</span><div class="age-track"><div class="age-fill hot" style="width:7%"></div></div><span class="amt">¥30 万</span></div>
+          <div class="age-row"><span>逾期 61–90 天</span><div class="age-track"><div class="age-fill hot" style="width:2%"></div></div><span class="amt">¥9 万</span></div>
+          <div class="age-row"><span>逾期 90 天以上</span><div class="age-track"><div class="age-fill hot" style="width:1%"></div></div><span class="amt">¥5 万</span></div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:0">逾期合计 ¥112 万；示例供应商甲应付余额 ¥23.2 万在未到期区间内，按账期排款。</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3>U8 对接中心 <span class="st-pill st-warn">未连接 · 待配置</span></h3>
+        <p style="font-size:13.5px;margin:4px 0">当前状态如实显示：<b>尚未与用友 U8 建立连接</b>，需公司提供 U8 接口授权与三法人账套信息后配置联调；配置完成前，本系统单据只进入待推送队列，不会模拟同步成功。<b>财务总账、凭证与成本以 U8 为准</b>，本系统不替代 U8 记账。</p>
+        <div class="tbl-wrap" style="border:none"><table>
+          <thead><tr><th>待推送对象（示例）</th><th>方向</th><th>待推送数量</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr><td>销售出库单</td><td>本系统 → U8</td><td>3 张（示例）</td><td><span class="st-pill st-grey">待配置后推送</span></td></tr>
+            <tr><td>采购入库单</td><td>本系统 → U8</td><td>2 张（示例）</td><td><span class="st-pill st-grey">待配置后推送</span></td></tr>
+            <tr><td>收 / 付款核销记录</td><td>本系统 → U8</td><td>4 条（示例）</td><td><span class="st-pill st-grey">待配置后推送</span></td></tr>
+            <tr><td>客户 / 供应商 / 存货档案</td><td>U8 → 本系统（以 U8 为主）</td><td>—</td><td><span class="st-pill st-grey">待配置后同步</span></td></tr>
+          </tbody>
+        </table></div>
+        <div class="btn-row">
+          <button class="btn" data-ro>配置 U8 连接</button>
+          <button class="btn ghost" data-ro>立即推送</button>
+        </div>
+      </div>
+
+      <h3 style="font-size:15px;margin:16px 0 8px">ERP 路线图</h3>
+      <div class="road">
+        <div class="phase now"><h3>一期 · 业务闭环 <span class="st-pill st-info">本页演示</span></h3>
+          <ul><li>物料与仓库档案、即时库存与预警</li><li>销售订单、发货扣库存、应收与收款核销</li><li>采购订单、到货入库、应付与付款核销</li><li>批次 / 序列号追溯、应收应付账龄</li><li>U8 对接中心（待配置）</li></ul></div>
+        <div class="phase"><h3>二期 · 制造核心 <span class="st-pill st-grey">规划中</span></h3>
+          <ul><li>BOM 与 MRP 运算、物料齐套检查</li><li>生产工单、领料退料、报工与完工入库</li><li>来料 / 过程 / 成品检验与不合格品处理</li><li>生产进度与交付看板</li></ul></div>
+        <div class="phase"><h3>三期 · 财务深化 <span class="st-pill st-grey">规划中</span></h3>
+          <ul><li>成本核算、发票与凭证接口</li><li>与 U8 双向同步、并行运行对账</li><li>库存准确率与成本差异达标后，再评估是否替代 U8</li></ul></div>
+      </div>
+    </section>
+
     <!-- ============ INTEGRATION ============ -->
     <section id="integration">
       <div class="sec-head"><h2>集成中心</h2><p>钉钉、用友 U8、QMS、门禁 IC 卡与监控均为「待联调」状态，正式版部署时按接口授权联调</p></div>
@@ -412,7 +580,7 @@ footer{max-width:1440px;margin:0 auto;padding:18px 16px 30px;color:var(--muted);
 </div>
 
 <footer>
-  <p><b>峰瑞医疗 / FMI Medical</b> · FMI Medical Management System Demo（只读演示版）· 本部下辖浙江明康、云南明峰 · 总裁胡总</p>
+  <p><b>峰瑞医疗 / FMI Medical</b> · FMI Medical Management System Demo（只读演示版，含 ERP 一期）· 本部下辖浙江明康、云南明峰 · 总裁胡总</p>
   <p>本演示仅供内部评审使用，页面中的客户、员工、单据与金额均为标注“示例”的虚构内容，不含真实客户、员工个人信息及银行账号、证件号码等敏感信息。峰瑞医疗为本系统显示品牌，不代表已完成工商注册或商标核准；法定名称以公司登记为准。同事协作请等待正式版部署后使用账号登录。</p>
 </footer>
 
@@ -798,7 +966,52 @@ document.getElementById('orgGrid').innerHTML=DEPTS.map(function(d,i){
 
 /* side nav active */
 var links=document.querySelectorAll('nav.side a');
-var secs=['dashboard','panorama','process','flows','approvals','roles','org','integration'];
+var secs=['dashboard','panorama','process','flows','approvals','roles','org','erp','integration'];
+
+/* ERP phase 1 demo */
+var ERP_DOCS={
+ so:["SO-示例-0231 销售订单","ERP 一期 · 示例单据 · 峰瑞医疗本部",[["客户","示例 A 医院"],["物料","WL-示例-0101 移动 DR 整机 × 1 台"],["金额","¥186 万（示例，含税）"],["状态","已审批 → 已发货 → 部分收款"],["关联单据","FH-示例-0096 发货单 · YS-示例-0140 应收单"]]],
+ fh:["FH-示例-0096 发货单","ERP 一期 · 示例单据 · 峰瑞医疗本部",[["序列号","SN-示例-2026-0018"],["发货仓库","成品仓"],["库存影响","移动 DR 整机 12 → 11 台（过账扣减）"],["状态","客户已签收"],["后续动作","签收后生成应收 YS-示例-0140"]]],
+ ys:["YS-示例-0140 应收单","ERP 一期 · 示例单据 · 峰瑞医疗本部",[["客户","示例 A 医院"],["应收金额","¥186 万（示例）"],["已核销","¥120 万（SK-示例-0077）"],["余额","¥66 万，未到期，账龄跟踪中"],["落账口径","业务台账在本系统，财务总账以 U8 为准"]]],
+ sk:["SK-示例-0077 收款单","ERP 一期 · 示例单据 · 峰瑞医疗本部",[["收款方式","银行转账（示例）"],["金额","¥120 万（示例）"],["核销对象","YS-示例-0140 应收单"],["状态","已核销，余额 ¥66 万待收"]]],
+ po:["PO-示例-0117 采购订单","ERP 一期 · 示例单据 · 峰瑞医疗本部",[["供应商","示例供应商甲"],["物料","WL-示例-0203 探测器组件 × 20 件"],["金额","¥58 万（示例，含税）"],["来源","采购申请审批后关联生成"],["状态","已到货入库"]]],
+ rk:["RK-示例-0213 入库单","ERP 一期 · 示例单据 · 峰瑞医疗本部",[["批次","PC-示例-2607"],["入库仓库","原料仓"],["库存影响","探测器组件 26 → 46 件"],["检验","来料检验合格（示例）"],["后续动作","入库后生成应付 YF-示例-0091"]]],
+ yf:["YF-示例-0091 应付单","ERP 一期 · 示例单据 · 峰瑞医疗本部",[["供应商","示例供应商甲"],["应付金额","¥58 万（示例）"],["已核销","¥34.8 万（FK-示例-0089）"],["余额","¥23.2 万，未到期，按账期排款"],["落账口径","业务台账在本系统，财务总账以 U8 为准"]]],
+ fk:["FK-示例-0089 付款单","ERP 一期 · 示例单据 · 峰瑞医疗本部",[["付款方式","对公转账（示例）"],["金额","¥34.8 万（示例）"],["核销对象","YF-示例-0091 应付单"],["职责分离","制单 / 复核 / 付款由不同账号执行"],["状态","已核销，余额 ¥23.2 万待付"]]]
+};
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-erp-doc]'); if(!b)return;
+  var d=ERP_DOCS[b.getAttribute('data-erp-doc')]; if(d)openModal(d[0],d[1],d[2],['编辑单据','过账']);
+});
+var TRACES={
+ "SN-示例-2026-0018":[["整机序列号 SN-示例-2026-0018","移动 DR 整机 · 峰瑞医疗本部（示例）"],["成品入库","成品仓入库，库存 11 → 12 台（示例）"],["质量放行","成品检验合格，序列号绑定检验记录（示例）"],["销售发货","FH-示例-0096 发货，库存 12 → 11 台，客户示例 A 医院签收"],["售后档案","保修与维保记录挂接本序列号，可反查订单 SO-示例-0231"]],
+ "PC-示例-2607":[["物料批次 PC-示例-2607","探测器组件 · 示例供应商甲（示例）"],["采购到货","PO-示例-0117 到货 20 件，来料检验合格"],["入库上架","RK-示例-0213 入库原料仓，库存 26 → 46 件"],["领用去向","按批次先进先出领用，领用记录可追溯至生产批次（二期工单衔接）"]]
+};
+function renderTrace(){
+  var q=(document.getElementById('traceInput').value||'').trim();
+  var box=document.getElementById('traceResult');
+  var chain=TRACES[q];
+  if(!chain){box.innerHTML='<div class="empty">未找到「'+q.replace(/</g,'&lt;')+'」的示例追溯链。演示版仅内置 SN-示例-2026-0018 与 PC-示例-2607 两条。</div>';return}
+  box.innerHTML='<ul class="trace-chain">'+chain.map(function(s){return '<li><b>'+s[0]+'</b><small>'+s[1]+'</small></li>'}).join('')+'</ul>';
+}
+document.getElementById('traceBtn').addEventListener('click',renderTrace);
+document.getElementById('traceInput').addEventListener('keydown',function(e){if(e.key==='Enter')renderTrace()});
+renderTrace();
+document.getElementById('exportInv').addEventListener('click',function(){
+  var rows=[["物料编码","物料名称","仓库","现存量","安全库存","状态","数据说明"]];
+  document.querySelectorAll('#invTable tbody tr').forEach(function(tr){
+    var c=tr.querySelectorAll('td');
+    var name=c[0].textContent.trim(); var sp=name.indexOf(' ');
+    rows.push([name.slice(0,sp),name.slice(sp+1),c[1].textContent.trim(),c[2].textContent.trim(),c[3].textContent.trim(),c[4].textContent.trim(),"示例数据"]);
+  });
+  var csv="﻿"+rows.map(function(r){return r.map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='ERP一期-即时库存报表-示例.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  toast('已导出示例库存报表 CSV（演示数据）。');
+});
 window.addEventListener('scroll',function(){
   var cur='dashboard';
   secs.forEach(function(id){var el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<140)cur=id});
